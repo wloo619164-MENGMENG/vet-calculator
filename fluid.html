@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>犬貓輸液速率計算器</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    background: #f0f4f8;
+    color: #243447;
+    margin: 0;
+    padding: 20px;
+}
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px #00000010;
+}
+h1 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+.subtitle {
+    color: #718096;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd5df;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 16px;
+    color: #243447;
+}
+.field {
+    margin-bottom: 18px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.result {
+    background: #edf7f5;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+.big {
+    font-size: 36px;
+    font-weight: bold;
+    color: #187c6c;
+    margin: 8px 0;
+}
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 14px;
+}
+.result-row strong {
+    white-space: nowrap;
+}
+.bar {
+    display: flex;
+    height: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e5e7eb;
+    margin-top: 18px;
+}
+#barM { background: #5488bc; }
+#barD { background: #2b9b88; }
+#barL { background: #d5a04c; }
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    border: 1px solid #ccd5df;
+    border-radius: 8px;
+    background: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+.note {
+    background: #fff8e8;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+.formula {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #64748b;
+}
+#error {
+    color: #b42318;
+    font-size: 14px;
+}
+@media (max-width: 420px) {
+    body { padding: 10px; }
+    .container { padding: 16px; }
+    .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>犬貓輸液速率計算器</h1>
+<div class="subtitle">
+Veterinary Fluid Therapy Calculator
+</div>
+
+<div class="field">
+    <label>動物種類 Species</label>
+    <select id="species" onchange="changeSpecies()">
+        <option value="dog">犬 Dog</option>
+        <option value="cat">貓 Cat</option>
+    </select>
+</div>
+
+<div class="grid">
+
+    <div class="field">
+        <label>體重（kg）</label>
+        <input type="number" id="weight"
+        value="13" min="0.01" step="0.1">
+    </div>
+
+    <div class="field">
+        <label>脫水程度（%）</label>
+        <input type="number" id="dehydration"
+        value="5" min="0" max="15" step="0.5">
+    </div>
+
+    <div class="field">
+        <label>維持需求（mL/kg/day）</label>
+        <input type="number" id="maintenance"
+        value="60" min="0" step="1">
+    </div>
+
+    <div class="field">
+        <label>脫水矯正時間（hr）</label>
+        <input type="number" id="hours"
+        value="24" min="0.1" step="1">
+    </div>
+
+</div>
+
+<div class="field">
+    <label>持續流失量（mL/day）</label>
+    <input type="number" id="loss"
+    value="0" min="0" step="1">
+</div>
+
+<div id="error" role="alert"></div>
+
+<div id="results">
+
+<div class="result-row">
+    <span>脫水缺失量 Deficit</span>
+    <strong id="deficitResult">0 mL</strong>
+</div>
+
+<div class="result-row">
+    <span>每日維持需求 Maintenance</span>
+    <strong id="maintenanceResult">0 mL/day</strong>
+</div>
+
+<div class="result">
+
+    <div>總輸液速率 Total fluid rate</div>
+    <div class="big" id="rateResult">0 mL/hr</div>
+    <div id="kgRateResult">0 mL/kg/hr</div>
+
+</div>
+
+<div class="bar">
+    <div id="barM"></div>
+    <div id="barD"></div>
+    <div id="barL"></div>
+</div>
+
+<div class="result-row">
+    <span>🔵 維持輸液速率</span>
+    <strong id="maintenanceRate">0 mL/hr</strong>
+</div>
+
+<div class="result-row">
+    <span>🟢 脫水矯正速率</span>
+    <strong id="deficitRate">0 mL/hr</strong>
+</div>
+
+<div class="result-row">
+    <span>🟠 持續流失補充速率</span>
+    <strong id="lossRate">0 mL/hr</strong>
+</div>
+
+<div class="result-row">
+    <span>完成脫水矯正後的速率*</span>
+    <strong id="afterRate">0 mL/hr</strong>
+</div>
+
+<div class="result-row">
+    <span>矯正期間預計總輸液量</span>
+    <strong id="totalVolume">0 mL</strong>
+</div>
+
+</div>
+
+<button onclick="resetCalculator()">重設數值 Reset</button>
+
+<div class="note">
+    <strong>臨床注意事項</strong><br>
+    • 本工具適用於血流動力學穩定的病患。<br>
+    • 不包含休克復甦 bolus。<br>
+    • 心臟病、少尿、無尿及腎功能異常病患需個別調整。<br>
+    • 犬 60、貓 40 mL/kg/day 為可調整的維持量估算值。<br>
+    • 需將飲水、灌食、CRI、藥物載液等其他液體來源納入評估。<br>
+    • 持續流失量應依實際測量及臨床變化重新估算。<br>
+    • *完成脫水矯正後的速率，假設維持需求及持續流失量不變。<br>
+    • 應依體重、尿量、灌流、呼吸及電解質監測結果調整。
+</div>
+
+<h3>計算公式</h3>
+
+<div class="formula">
+    脫水缺失量（mL）＝ BW × 脫水百分比 ÷ 100 × 1000
+    <br><br>
+    每日維持量（mL/day）＝ BW × 維持需求
+    <br><br>
+    總輸液速率（mL/hr）＝
+    每日維持量 ÷ 24 ＋
+    脫水缺失量 ÷ 矯正時間 ＋
+    每日持續流失量 ÷ 24
+</div>
+
+</div>
+
+<script>
+
+function getValue(id) {
+    const value = document.getElementById(id).value;
+    return value.trim() === "" ? NaN : Number(value);
+}
+
+function show(id, value, unit, digits = 1) {
+    document.getElementById(id).textContent =
+        value.toFixed(digits) + " " + unit;
+}
+
+function changeSpecies() {
+    const species = document.getElementById("species").value;
+
+    document.getElementById("maintenance").value =
+        species === "dog" ? 60 : 40;
+
+    calculate();
+}
+
+function calculate() {
+
+    const weight = getValue("weight");
+    const dehydration = getValue("dehydration");
+    const maintenance = getValue("maintenance");
+    const hours = getValue("hours");
+    const loss = getValue("loss");
+
+    const valid =
+        [weight, dehydration, maintenance, hours, loss]
+        .every(Number.isFinite) &&
+        weight > 0 &&
+        dehydration >= 0 &&
+        dehydration <= 15 &&
+        maintenance >= 0 &&
+        hours > 0 &&
+        loss >= 0;
+
+    document.getElementById("results").style.display =
+        valid ? "block" : "none";
+
+    document.getElementById("error").textContent =
+        valid ? "" : "請確認所有輸入數值及範圍是否正確。";
+
+    if (!valid) return;
+
+    const deficit =
+        weight * dehydration / 100 * 1000;
+
+    const maintenanceDaily =
+        weight * maintenance;
+
+    const maintenanceRate =
+        maintenanceDaily / 24;
+
+    const deficitRate =
+        deficit / hours;
+
+    const lossRate =
+        loss / 24;
+
+    const totalRate =
+        maintenanceRate + deficitRate + lossRate;
+
+    const afterRate =
+        maintenanceRate + lossRate;
+
+    const totalVolume =
+        totalRate * hours;
+
+    show("deficitResult", deficit, "mL");
+    show("maintenanceResult", maintenanceDaily, "mL/day");
+    show("rateResult", totalRate, "mL/hr");
+    show("kgRateResult", totalRate / weight, "mL/kg/hr", 2);
+    show("maintenanceRate", maintenanceRate, "mL/hr");
+    show("deficitRate", deficitRate, "mL/hr");
+    show("lossRate", lossRate, "mL/hr");
+    show("afterRate", afterRate, "mL/hr");
+    show("totalVolume", totalVolume, "mL");
+
+    document.getElementById("barM").style.width =
+        (totalRate ? maintenanceRate / totalRate * 100 : 0) + "%";
+
+    document.getElementById("barD").style.width =
+        (totalRate ? deficitRate / totalRate * 100 : 0) + "%";
+
+    document.getElementById("barL").style.width =
+        (totalRate ? lossRate / totalRate * 100 : 0) + "%";
+}
+
+function resetCalculator() {
+    document.getElementById("species").value = "dog";
+    document.getElementById("weight").value = 13;
+    document.getElementById("dehydration").value = 5;
+    document.getElementById("maintenance").value = 60;
+    document.getElementById("hours").value = 24;
+    document.getElementById("loss").value = 0;
+    calculate();
+}
+
+document.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", calculate);
+});
+
+calculate();
+
+</script>
+</body>
+</html>
