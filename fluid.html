@@ -4,369 +4,827 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>犬貓輸液速率計算器</title>
+<title>犬貓點滴速率計算器</title>
 
 <style>
 * {
     box-sizing: border-box;
 }
+
 body {
-    font-family: Arial, "Microsoft JhengHei", sans-serif;
-    background: #f0f4f8;
-    color: #243447;
+    font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+    background: #f5f7f9;
+    color: #243342;
     margin: 0;
-    padding: 20px;
 }
-.container {
-    max-width: 600px;
+
+main {
+    max-width: 740px;
     margin: auto;
-    background: white;
     padding: 24px;
-    border-radius: 18px;
-    box-shadow: 0 4px 20px #00000010;
 }
+
 h1 {
-    font-size: 25px;
-    margin-bottom: 5px;
+    font-size: 26px;
+    margin-bottom: 4px;
 }
-.subtitle {
-    color: #718096;
-    font-size: 14px;
-    margin-bottom: 24px;
+
+h2 {
+    font-size: 18px;
 }
-label {
-    display: block;
-    font-weight: bold;
-    font-size: 14px;
-    margin-bottom: 8px;
-}
-input, select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ccd5df;
-    border-radius: 8px;
-    background: #fff;
-    font-size: 16px;
-    color: #243447;
-}
-.field {
-    margin-bottom: 18px;
-}
-.grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-}
-.result {
-    background: #edf7f5;
-    padding: 20px;
-    border-radius: 12px;
-    margin-top: 15px;
-}
-.big {
-    font-size: 36px;
-    font-weight: bold;
-    color: #187c6c;
-    margin: 8px 0;
-}
-.result-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid #e5e7eb;
-    font-size: 14px;
-}
-.result-row strong {
-    white-space: nowrap;
-}
-.bar {
-    display: flex;
-    height: 12px;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #e5e7eb;
-    margin-top: 18px;
-}
-#barM { background: #5488bc; }
-#barD { background: #2b9b88; }
-#barL { background: #d5a04c; }
-button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 20px;
-    border: 1px solid #ccd5df;
-    border-radius: 8px;
-    background: white;
-    font-size: 15px;
-    cursor: pointer;
-}
-.note {
-    background: #fff8e8;
-    padding: 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.8;
-    margin-top: 20px;
-}
-.formula {
-    font-size: 13px;
-    line-height: 1.8;
+
+small, .muted {
     color: #64748b;
 }
+
+section, form {
+    background: white;
+    border: 1px solid #dce3e9;
+    border-radius: 14px;
+    padding: 18px;
+    margin: 16px 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+input, select, button {
+    font: inherit;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: inherit;
+    min-height: 44px;
+}
+
+input[type="range"] {
+    padding: 0;
+    accent-color: #287c92;
+}
+
+.field {
+    margin: 20px 0;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e9ed;
+}
+
+.row strong {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.center {
+    text-align: center;
+}
+
+.big {
+    font-size: 48px;
+    color: #176b80;
+    font-weight: 700;
+}
+
+.medium {
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.bar {
+    display: flex;
+    height: 14px;
+    border-radius: 9px;
+    overflow: hidden;
+    margin: 16px 0;
+    background: #e5e9ed;
+}
+
+.bar span {
+    transition: width 0.2s;
+}
+
+.bar span:nth-child(1) {
+    background: #5794d8;
+}
+
+.bar span:nth-child(2) {
+    background: #36a58a;
+}
+
+.bar span:nth-child(3) {
+    background: #d9a04b;
+}
+
+.dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    margin-right: 5px;
+}
+
+.blue {
+    background: #5794d8;
+}
+
+.green {
+    background: #36a58a;
+}
+
+.orange {
+    background: #d9a04b;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    background: #eaf2f5;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#warning {
+    background: #fff8e9;
+    border-color: #ead5a4;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
 #error {
-    color: #b42318;
+    color: #b91c1c;
     font-size: 14px;
 }
-@media (max-width: 420px) {
-    body { padding: 10px; }
-    .container { padding: 16px; }
-    .grid { grid-template-columns: 1fr; }
+
+.scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.dehydration-box {
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 10px;
+}
+
+footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    padding: 20px 0;
+}
+
+@media (max-width: 480px) {
+    main {
+        padding: 14px;
+    }
+
+    .grid {
+        gap: 10px;
+    }
+
+    .row {
+        font-size: 14px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .big {
+        font-size: 42px;
+    }
 }
 </style>
 </head>
 
 <body>
-<div class="container">
 
-<h1>犬貓輸液速率計算器</h1>
-<div class="subtitle">
-Veterinary Fluid Therapy Calculator
-</div>
+<main>
 
-<div class="field">
-    <label>動物種類 Species</label>
-    <select id="species" onchange="changeSpecies()">
-        <option value="dog">犬 Dog</option>
-        <option value="cat">貓 Cat</option>
-    </select>
-</div>
+<h1>犬貓點滴速率計算器</h1>
+<div class="muted">Fluid Therapy Rate Calculator</div>
 
-<div class="grid">
+<form id="calculator">
 
-    <div class="field">
-        <label>體重（kg）</label>
-        <input type="number" id="weight"
-        value="13" min="0.01" step="0.1">
+    <div class="grid">
+
+        <div>
+            <label for="species">動物種類 Species</label>
+            <select id="species">
+                <option value="dog">犬 Dog</option>
+                <option value="cat">貓 Cat</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="weight">體重 BW（kg）</label>
+            <input type="number" id="weight"
+                   min="0.1" max="200" step="0.1"
+                   value="5" inputmode="decimal">
+        </div>
+
+    </div>
+
+    <div class="field dehydration-box">
+
+        <div class="row">
+            <label for="dehydration">脫水程度 Dehydration</label>
+            <strong class="medium" id="dehydrationValue">5%</strong>
+        </div>
+
+        <input type="range" id="dehydration"
+               min="0" max="12" step="1" value="5">
+
+        <div class="scale">
+            <span>0%</span>
+            <span>3%</span>
+            <span>6%</span>
+            <span>9%</span>
+            <span>12%</span>
+        </div>
+
+        <p id="clinicalSigns">
+            輕度脫水：黏膜稍乾
+        </p>
+
     </div>
 
     <div class="field">
-        <label>脫水程度（%）</label>
-        <input type="number" id="dehydration"
-        value="5" min="0" max="15" step="0.5">
+        <label for="hours">脫水矯正時間</label>
+
+        <select id="hours">
+            <option value="6">6 小時</option>
+            <option value="12">12 小時</option>
+            <option value="18">18 小時</option>
+            <option value="24" selected>24 小時</option>
+            <option value="36">36 小時</option>
+            <option value="48">48 小時</option>
+        </select>
     </div>
 
     <div class="field">
-        <label>維持需求（mL/kg/day）</label>
-        <input type="number" id="maintenance"
-        value="60" min="0" step="1">
+
+        <label for="method">Maintenance 維持量公式</label>
+
+        <select id="method">
+            <option value="simple">
+                臨床簡算法：犬 60／貓 40 mL/kg/day
+            </option>
+
+            <option value="power">
+                異速生長公式：犬 132／貓 80 × BW⁰·⁷⁵
+            </option>
+
+            <option value="linear">
+                30 × BW + 70 mL/day
+            </option>
+
+            <option value="custom">
+                自訂維持量 mL/kg/day
+            </option>
+        </select>
+
     </div>
 
-    <div class="field">
-        <label>脫水矯正時間（hr）</label>
-        <input type="number" id="hours"
-        value="24" min="0.1" step="1">
+    <div class="field" id="customField" hidden>
+
+        <label for="customMaintenance">
+            自訂維持量（mL/kg/day）
+        </label>
+
+        <input type="number" id="customMaintenance"
+               min="0" max="200" step="1" value="50">
+
     </div>
 
-</div>
+    <div class="grid">
 
-<div class="field">
-    <label>持續流失量（mL/day）</label>
-    <input type="number" id="loss"
-    value="0" min="0" step="1">
-</div>
+        <div>
+            <label for="loss">額外持續流失（mL/hr）</label>
+            <input type="number" id="loss"
+                   min="0" step="0.1" value="0">
+            <small>嘔吐、腹瀉、異常多尿、引流等</small>
+        </div>
 
-<div id="error" role="alert"></div>
+        <div>
+            <label for="intake">其他水分攝取（mL/hr）</label>
+            <input type="number" id="intake"
+                   min="0" step="0.1" value="0">
+            <small>飲水、灌食、其他輸液等</small>
+        </div>
 
-<div id="results">
+    </div>
 
-<div class="result-row">
-    <span>脫水缺失量 Deficit</span>
-    <strong id="deficitResult">0 mL</strong>
-</div>
+    <p id="error" role="status"></p>
 
-<div class="result-row">
-    <span>每日維持需求 Maintenance</span>
-    <strong id="maintenanceResult">0 mL/day</strong>
-</div>
+</form>
 
-<div class="result">
+<!-- 計算結果 -->
 
-    <div>總輸液速率 Total fluid rate</div>
-    <div class="big" id="rateResult">0 mL/hr</div>
-    <div id="kgRateResult">0 mL/kg/hr</div>
+<section aria-live="polite">
 
-</div>
+    <div class="center">
 
-<div class="bar">
-    <div id="barM"></div>
-    <div id="barD"></div>
-    <div id="barL"></div>
-</div>
+        <div class="muted">
+            估算點滴速率 IV Fluid Rate
+        </div>
 
-<div class="result-row">
-    <span>🔵 維持輸液速率</span>
-    <strong id="maintenanceRate">0 mL/hr</strong>
-</div>
+        <div>
+            <span class="big" id="fluidRate">22.92</span>
+            <strong>mL/hr</strong>
+        </div>
 
-<div class="result-row">
-    <span>🟢 脫水矯正速率</span>
-    <strong id="deficitRate">0 mL/hr</strong>
-</div>
+    </div>
 
-<div class="result-row">
-    <span>🟠 持續流失補充速率</span>
-    <strong id="lossRate">0 mL/hr</strong>
-</div>
+    <hr style="border:0; border-top:1px solid #e5e9ed">
 
-<div class="result-row">
-    <span>完成脫水矯正後的速率*</span>
-    <strong id="afterRate">0 mL/hr</strong>
-</div>
+    <div class="grid center">
 
-<div class="result-row">
-    <span>矯正期間預計總輸液量</span>
-    <strong id="totalVolume">0 mL</strong>
-</div>
+        <div>
+            <small>每公斤輸液速率</small>
+            <div class="medium" id="ratePerKg">4.58</div>
+            <small>mL/kg/hr</small>
+        </div>
 
-</div>
+        <div>
+            <small>目前速率換算 24 小時</small>
+            <div class="medium" id="dailyRate">550.0</div>
+            <small>mL/day</small>
+        </div>
 
-<button onclick="resetCalculator()">重設數值 Reset</button>
+    </div>
 
-<div class="note">
-    <strong>臨床注意事項</strong><br>
-    • 本工具適用於血流動力學穩定的病患。<br>
-    • 不包含休克復甦 bolus。<br>
-    • 心臟病、少尿、無尿及腎功能異常病患需個別調整。<br>
-    • 犬 60、貓 40 mL/kg/day 為可調整的維持量估算值。<br>
-    • 需將飲水、灌食、CRI、藥物載液等其他液體來源納入評估。<br>
-    • 持續流失量應依實際測量及臨床變化重新估算。<br>
-    • *完成脫水矯正後的速率，假設維持需求及持續流失量不變。<br>
-    • 應依體重、尿量、灌流、呼吸及電解質監測結果調整。
-</div>
+</section>
 
-<h3>計算公式</h3>
+<!-- 輸液組成分析 -->
 
-<div class="formula">
-    脫水缺失量（mL）＝ BW × 脫水百分比 ÷ 100 × 1000
-    <br><br>
-    每日維持量（mL/day）＝ BW × 維持需求
-    <br><br>
-    總輸液速率（mL/hr）＝
-    每日維持量 ÷ 24 ＋
-    脫水缺失量 ÷ 矯正時間 ＋
-    每日持續流失量 ÷ 24
-</div>
+<section>
 
-</div>
+    <h2>輸液組成分析</h2>
+
+    <div class="bar">
+        <span id="barDeficit"></span>
+        <span id="barMaintenance"></span>
+        <span id="barLoss"></span>
+    </div>
+
+    <div class="row">
+        <span>
+            <i class="dot blue"></i>
+            脫水矯正 Deficit
+        </span>
+        <strong id="deficitRate">10.42 mL/hr</strong>
+    </div>
+
+    <div class="row">
+        <span>
+            <i class="dot green"></i>
+            維持量 Maintenance
+        </span>
+        <strong id="maintenanceRate">12.50 mL/hr</strong>
+    </div>
+
+    <div class="row">
+        <span>
+            <i class="dot orange"></i>
+            持續流失 Ongoing loss
+        </span>
+        <strong id="lossRate">0.00 mL/hr</strong>
+    </div>
+
+    <div class="row">
+        <span>其他水分攝取扣除</span>
+        <strong id="intakeRate">− 0.00 mL/hr</strong>
+    </div>
+
+    <div class="row">
+        <span>脫水總缺失量</span>
+        <strong id="totalDeficit">250.0 mL</strong>
+    </div>
+
+    <div class="row">
+        <span>每日維持需求量</span>
+        <strong id="totalMaintenance">300.0 mL/day</strong>
+    </div>
+
+    <div style="margin-top:20px">
+
+        <small>脫水矯正完成後的估算速率</small>
+
+        <div class="medium" id="afterRate">
+            12.50 mL/hr
+        </div>
+
+    </div>
+
+</section>
+
+<!-- 臨床警示 -->
+
+<section id="warning" role="status">
+    此為一般非休克病患的理論輸液需求估算。
+</section>
+
+<button type="button" id="resetButton">
+    重設計算器
+</button>
+
+<!-- 計算公式 -->
+
+<section>
+
+<details>
+
+    <summary>計算公式與臨床注意事項</summary>
+
+    <h2>1. Deficit 脫水缺失量</h2>
+
+    <p>
+        Deficit (mL) = BW × 脫水百分比 ÷ 100 × 1000
+    </p>
+
+    <h2>2. Maintenance 每日維持量</h2>
+
+    <p>臨床簡算法：</p>
+
+    <ul>
+        <li>Dog：60 × BW mL/day</li>
+        <li>Cat：40 × BW mL/day</li>
+    </ul>
+
+    <p>異速生長公式：</p>
+
+    <ul>
+        <li>Dog：132 × BW⁰·⁷⁵ mL/day</li>
+        <li>Cat：80 × BW⁰·⁷⁵ mL/day</li>
+    </ul>
+
+    <p>其他公式：30 × BW + 70 mL/day</p>
+
+    <h2>3. 最終點滴速率</h2>
+
+    <p>
+        Fluid rate = Deficit ÷ Hours
+        + Maintenance ÷ 24
+        + Ongoing loss − Intake
+    </p>
+
+    <h2>4. 脫水矯正完成後速率</h2>
+
+    <p>
+        Maintenance ÷ 24 + Ongoing loss − Intake
+    </p>
+
+    <h2>臨床注意事項</h2>
+
+    <p>本計算器不包含 Shock bolus。</p>
+
+    <p>以下病患須個別評估輸液需求：</p>
+
+    <ul>
+        <li>CHF／肺水腫</li>
+        <li>AKI／Oliguria／Anuria</li>
+        <li>胸水、腹水及全身性水腫</li>
+        <li>嚴重低白蛋白血症</li>
+        <li>嚴重高血鈉或低血鈉</li>
+        <li>Hypovolemic shock</li>
+    </ul>
+
+    <p>
+        輸液期間應持續監控 BW、BP、HR、RR、
+        尿量、電解質、灌流狀態及水分平衡。
+    </p>
+
+    <p>
+        額外持續流失不應重複計入維持量
+        已涵蓋的正常生理流失。
+    </p>
+
+    <p>
+        目前速率換算 24 小時僅為速率換算，
+        不一定等於實際首日輸液總量。
+    </p>
+
+</details>
+
+</section>
+
+<footer>
+    Veterinary Clinical Calculator<br>
+    僅供獸醫臨床輔助計算使用
+</footer>
+
+</main>
 
 <script>
 
-function getValue(id) {
-    const value = document.getElementById(id).value;
-    return value.trim() === "" ? NaN : Number(value);
+const $ = id => document.getElementById(id);
+
+function readNumber(id) {
+    const value = $(id).value.trim();
+    return value === "" ? NaN : Number(value);
 }
 
-function show(id, value, unit, digits = 1) {
-    document.getElementById(id).textContent =
-        value.toFixed(digits) + " " + unit;
-}
-
-function changeSpecies() {
-    const species = document.getElementById("species").value;
-
-    document.getElementById("maintenance").value =
-        species === "dog" ? 60 : 40;
-
-    calculate();
+function display(id, value) {
+    $(id).textContent = value;
 }
 
 function calculate() {
 
-    const weight = getValue("weight");
-    const dehydration = getValue("dehydration");
-    const maintenance = getValue("maintenance");
-    const hours = getValue("hours");
-    const loss = getValue("loss");
+    const species = $("species").value;
+    const weight = readNumber("weight");
+    const dehydration = readNumber("dehydration");
+    const hours = readNumber("hours");
+    const method = $("method").value;
+    const custom = readNumber("customMaintenance");
+    const loss = readNumber("loss");
+    const intake = readNumber("intake");
+
+    // 自訂維持量欄位
+
+    $("customField").hidden = method !== "custom";
+
+    // 脫水程度顯示
+
+    display("dehydrationValue", dehydration + "%");
+
+    let signs = "";
+
+    if (dehydration === 0) {
+        signs = "無估計脫水";
+    } else if (dehydration < 5) {
+        signs = "通常無明顯臨床症狀";
+    } else if (dehydration <= 6) {
+        signs = "輕度脫水：黏膜稍乾、皮膚彈性下降";
+    } else if (dehydration <= 8) {
+        signs = "中度脫水：黏膜乾燥、皮膚回彈延遲";
+    } else if (dehydration < 10) {
+        signs = "明顯脫水：皮膚回彈延遲、可能眼球凹陷";
+    } else {
+        signs = "嚴重脫水：須評估低血容量及灌流不足";
+    }
+
+    display("clinicalSigns", signs);
+
+    // 驗證輸入數值
 
     const valid =
-        [weight, dehydration, maintenance, hours, loss]
-        .every(Number.isFinite) &&
-        weight > 0 &&
-        dehydration >= 0 &&
-        dehydration <= 15 &&
-        maintenance >= 0 &&
+        Number.isFinite(weight) &&
+        weight >= 0.1 &&
+        weight <= 200 &&
+        Number.isFinite(loss) &&
+        loss >= 0 &&
+        Number.isFinite(intake) &&
+        intake >= 0 &&
+        Number.isFinite(hours) &&
         hours > 0 &&
-        loss >= 0;
+        (
+            method !== "custom" ||
+            (
+                Number.isFinite(custom) &&
+                custom >= 0 &&
+                custom <= 200
+            )
+        );
 
-    document.getElementById("results").style.display =
-        valid ? "block" : "none";
+    if (!valid) {
 
-    document.getElementById("error").textContent =
-        valid ? "" : "請確認所有輸入數值及範圍是否正確。";
+        display("error", "請輸入有效體重及非負數流量。");
 
-    if (!valid) return;
+        const resultIds = [
+            "fluidRate",
+            "ratePerKg",
+            "dailyRate",
+            "deficitRate",
+            "maintenanceRate",
+            "lossRate",
+            "intakeRate",
+            "totalDeficit",
+            "totalMaintenance",
+            "afterRate"
+        ];
+
+        resultIds.forEach(id => display(id, "—"));
+
+        $("barDeficit").style.width = "0%";
+        $("barMaintenance").style.width = "0%";
+        $("barLoss").style.width = "0%";
+
+        display("warning", "輸入數值無效，暫停計算。");
+
+        return;
+    }
+
+    display("error", "");
+
+    // 1. 脫水總缺失量
 
     const deficit =
         weight * dehydration / 100 * 1000;
 
-    const maintenanceDaily =
-        weight * maintenance;
+    // 2. 每日維持需求量
 
-    const maintenanceRate =
-        maintenanceDaily / 24;
+    let maintenance = 0;
 
-    const deficitRate =
-        deficit / hours;
+    if (method === "simple") {
 
-    const lossRate =
-        loss / 24;
+        maintenance =
+            weight * (species === "dog" ? 60 : 40);
 
-    const totalRate =
-        maintenanceRate + deficitRate + lossRate;
+    } else if (method === "power") {
 
-    const afterRate =
-        maintenanceRate + lossRate;
+        maintenance =
+            (species === "dog" ? 132 : 80) *
+            Math.pow(weight, 0.75);
 
-    const totalVolume =
-        totalRate * hours;
+    } else if (method === "linear") {
 
-    show("deficitResult", deficit, "mL");
-    show("maintenanceResult", maintenanceDaily, "mL/day");
-    show("rateResult", totalRate, "mL/hr");
-    show("kgRateResult", totalRate / weight, "mL/kg/hr", 2);
-    show("maintenanceRate", maintenanceRate, "mL/hr");
-    show("deficitRate", deficitRate, "mL/hr");
-    show("lossRate", lossRate, "mL/hr");
-    show("afterRate", afterRate, "mL/hr");
-    show("totalVolume", totalVolume, "mL");
+        maintenance = 30 * weight + 70;
 
-    document.getElementById("barM").style.width =
-        (totalRate ? maintenanceRate / totalRate * 100 : 0) + "%";
+    } else if (method === "custom") {
 
-    document.getElementById("barD").style.width =
-        (totalRate ? deficitRate / totalRate * 100 : 0) + "%";
+        maintenance = weight * custom;
 
-    document.getElementById("barL").style.width =
-        (totalRate ? lossRate / totalRate * 100 : 0) + "%";
+    }
+
+    // 3. 換算每小時輸液需求
+
+    const deficitHourly = deficit / hours;
+    const maintenanceHourly = maintenance / 24;
+
+    const rawRate =
+        deficitHourly +
+        maintenanceHourly +
+        loss -
+        intake;
+
+    const finalRate = Math.max(0, rawRate);
+
+    // 4. 脫水矯正完成後速率
+
+    const afterRate = Math.max(
+        0,
+        maintenanceHourly + loss - intake
+    );
+
+    // 5. 更新計算結果
+
+    display("fluidRate", finalRate.toFixed(2));
+
+    display(
+        "ratePerKg",
+        (finalRate / weight).toFixed(2)
+    );
+
+    display(
+        "dailyRate",
+        (finalRate * 24).toFixed(1)
+    );
+
+    display(
+        "deficitRate",
+        deficitHourly.toFixed(2) + " mL/hr"
+    );
+
+    display(
+        "maintenanceRate",
+        maintenanceHourly.toFixed(2) + " mL/hr"
+    );
+
+    display(
+        "lossRate",
+        loss.toFixed(2) + " mL/hr"
+    );
+
+    display(
+        "intakeRate",
+        "− " + intake.toFixed(2) + " mL/hr"
+    );
+
+    display(
+        "totalDeficit",
+        deficit.toFixed(1) + " mL"
+    );
+
+    display(
+        "totalMaintenance",
+        maintenance.toFixed(1) + " mL/day"
+    );
+
+    display(
+        "afterRate",
+        afterRate.toFixed(2) + " mL/hr"
+    );
+
+    // 6. 輸液組成比例圖
+    // 顯示扣除其他攝取量之前的需求組成
+
+    const gross =
+        deficitHourly + maintenanceHourly + loss;
+
+    $("barDeficit").style.width =
+        (gross > 0 ? deficitHourly / gross * 100 : 0) + "%";
+
+    $("barMaintenance").style.width =
+        (gross > 0 ? maintenanceHourly / gross * 100 : 0) + "%";
+
+    $("barLoss").style.width =
+        (gross > 0 ? loss / gross * 100 : 0) + "%";
+
+    // 7. 臨床提醒
+
+    const warnings = [];
+
+    if (dehydration >= 10) {
+
+        warnings.push(
+            "⚠️ 嚴重脫水：優先評估循環灌流及是否需要休克復甦。"
+        );
+
+    }
+
+    if (finalRate / weight >= 5) {
+
+        warnings.push(
+            "⚠️ 輸液速率 ≥ 5 mL/kg/hr，請確認病患液體耐受性、矯正時間及持續流失量。此數值僅為提醒門檻，並非安全上限。"
+        );
+
+    }
+
+    if (rawRate < 0) {
+
+        warnings.push(
+            "其他水分攝取已超過估算需求，點滴速率顯示為 0。"
+        );
+
+    }
+
+    if (
+        method === "linear" &&
+        (weight < 2 || weight > 100)
+    ) {
+
+        warnings.push(
+            "體重超出 30 × BW + 70 公式的常用範圍。"
+        );
+
+    }
+
+    warnings.push(
+        "此為一般非休克病患的理論輸液需求估算，未依個別心腎功能調整，不包含 Shock bolus。"
+    );
+
+    display("warning", warnings.join("\n\n"));
+
+    $("warning").style.whiteSpace = "pre-line";
+
 }
 
-function resetCalculator() {
-    document.getElementById("species").value = "dog";
-    document.getElementById("weight").value = 13;
-    document.getElementById("dehydration").value = 5;
-    document.getElementById("maintenance").value = 60;
-    document.getElementById("hours").value = 24;
-    document.getElementById("loss").value = 0;
-    calculate();
-}
+// 即時計算
 
-document.querySelectorAll("input").forEach(input => {
-    input.addEventListener("input", calculate);
+$("calculator").addEventListener("input", calculate);
+
+$("calculator").addEventListener("change", calculate);
+
+$("calculator").addEventListener("submit", event => {
+    event.preventDefault();
 });
+
+// 重設計算器
+
+$("resetButton").addEventListener("click", () => {
+    $("calculator").reset();
+    calculate();
+});
+
+// 網頁初始化
 
 calculate();
 
 </script>
+
 </body>
 </html>
